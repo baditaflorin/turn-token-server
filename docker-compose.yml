@@ -1,0 +1,19 @@
+services:
+  turn-token:
+    build: .
+    restart: unless-stopped
+    ports:
+      # Bind to loopback only — put Caddy or nginx in front for HTTPS
+      - "127.0.0.1:3000:3000"
+    environment:
+      TURN_SECRET:      ${TURN_SECRET}
+      TURN_URIS:        ${TURN_URIS}
+      TURN_TTL:         ${TURN_TTL:-3600}
+      ALLOWED_ORIGINS:  ${ALLOWED_ORIGINS:-*}
+      API_KEY:          ${API_KEY:-}
+      PORT:             3000
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/credentials', r => process.exit(r.statusCode === 200 ? 0 : 1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
