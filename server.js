@@ -42,6 +42,16 @@ function allowedOrigin(requestOrigin) {
 }
 
 const server = http.createServer((req, res) => {
+  const { pathname } = new URL(req.url, 'http://localhost');
+
+  // Health check endpoint — no CORS or auth required
+  if (pathname === '/health') {
+    res.setHeader('Content-Type', 'application/json');
+    res.writeHead(200);
+    res.end(JSON.stringify({ status: 'ok' }));
+    return;
+  }
+
   const origin = allowedOrigin(req.headers.origin ?? '');
 
   if (origin) {
@@ -74,7 +84,6 @@ const server = http.createServer((req, res) => {
     }
   }
 
-  const { pathname } = new URL(req.url, 'http://localhost');
   if (pathname !== '/credentials' && pathname !== '/') {
     res.writeHead(404);
     res.end(JSON.stringify({ error: 'not found' }));
